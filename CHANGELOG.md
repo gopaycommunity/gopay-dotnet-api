@@ -8,7 +8,7 @@
 - Library warnings are treated as errors in CI (except NuGet audit warnings NU1901–NU1904)
 - CI checks public API compatibility against the last released package with ApiCompat
 - Added formatting rules to `.editorconfig`, applied `dotnet format whitespace` (formatting only), formatting checked in CI
-- Added Husky.Net pre-commit hook formatting staged `.cs` files, installed automatically on `dotnet restore`
+- Added Husky.Net pre-commit hook formatting staged `.cs` files, installed automatically on `dotnet restore` (skipped outside a git repository, a failed installation does not fail the restore)
 - CI tests on .NET 5, 8 and 10, `actions/checkout` bumped to v7 and `actions/setup-dotnet` to v6
 - CI runs on Windows and Ubuntu (`net5.0` tests on Windows only, .NET 5 needs OpenSSL 1.1)
 - CI runs on pushes to all branches and on pull requests into any branch

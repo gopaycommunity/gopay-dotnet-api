@@ -28,10 +28,11 @@
   </PropertyGroup>
 
   <!-- Installs the Husky.Net git hooks (.husky/) on restore, so the pre-commit formatting
-       runs for every developer without a manual setup step. Skipped in CI and when HUSKY=0. -->
-  <Target Name="Husky" BeforeTargets="Restore;CollectPackageReferences" Condition="'$(HUSKY)' != '0' and '$(CI)' != 'true'">
-    <Exec Command="dotnet tool restore" StandardOutputImportance="Low" StandardErrorImportance="High" WorkingDirectory="$(MSBuildThisFileDirectory).." />
-    <Exec Command="dotnet husky install" StandardOutputImportance="Low" StandardErrorImportance="High" WorkingDirectory="$(MSBuildThisFileDirectory).." />
+       runs for every developer without a manual setup step. Skipped in CI, when HUSKY=0 and outside a git
+       repository (source ZIP, Docker). A failed installation must not fail the restore. -->
+  <Target Name="Husky" BeforeTargets="Restore;CollectPackageReferences" Condition="'$(HUSKY)' != '0' and '$(CI)' != 'true' and Exists('$(MSBuildThisFileDirectory)../.git')">
+    <Exec Command="dotnet tool restore" ContinueOnError="true" StandardOutputImportance="Low" StandardErrorImportance="High" WorkingDirectory="$(MSBuildThisFileDirectory).." />
+    <Exec Command="dotnet husky install" ContinueOnError="true" StandardOutputImportance="Low" StandardErrorImportance="High" WorkingDirectory="$(MSBuildThisFileDirectory).." />
   </Target>
 
   <ItemGroup>
