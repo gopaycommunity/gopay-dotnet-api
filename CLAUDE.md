@@ -2,7 +2,7 @@
 
 ## Project
 
-The GoPay .NET SDK (NuGet package `GoPay.NET`), a client library for the GoPay payment gateway REST API (https://doc.gopay.com). The library targets `netstandard2.0`. The test project targets `net5.0` and uses MSTest.
+The GoPay .NET SDK (NuGet package `GoPay.NET`), a client library for the GoPay payment gateway REST API (https://doc.gopay.com). The library targets `netstandard2.0`. The test project targets `net5.0`, `net8.0` and `net10.0` and uses MSTest.
 
 ## Commands
 

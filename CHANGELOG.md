@@ -5,6 +5,7 @@
 - Build uses the .NET 10 SDK, pinned by `global.json`; the library still targets `netstandard2.0`
 - Nullable analysis enabled in warnings-only mode (`LangVersion` 8.0, `Nullable` `warnings`), no nullable annotations in the public API
 - Enabled Roslyn analyzers (`AnalysisLevel` `10.0-recommended`), rules classified in `.editorconfig`, public API unchanged
+- `GetAppToken` waits for the HTTP Basic authenticator to finish before sending the request (analyzer rule CA2012), no change in behavior
 - Library warnings are treated as errors in CI (except NuGet audit warnings NU1901–NU1904)
 - CI checks public API compatibility against the last released package with ApiCompat
 - Added formatting rules to `.editorconfig`, applied `dotnet format whitespace` (formatting only), formatting checked in CI
