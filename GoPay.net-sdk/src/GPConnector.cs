@@ -35,7 +35,7 @@ namespace GoPay
                 UserAgent = Utils.GetDefaultUserAgent()
             };
 
-            Client = new RestClient(options);  
+            Client = new RestClient(options);
         }
 
         public GPConnector(string APIUrl, string clientid, string clientsecret, bool setSecurityProtocol = true)
@@ -78,8 +78,8 @@ namespace GoPay
             ClientSecret = clientsecret;
         }
 
-            /// <exception cref="GPClientException"></exception>
-            public GPConnector GetAppToken()
+        /// <exception cref="GPClientException"></exception>
+        public GPConnector GetAppToken()
         {
             return GetAppToken(OAuth.SCOPE_PAYMENT_ALL);
         }
@@ -92,7 +92,9 @@ namespace GoPay
             restRequest.AddHeader("Accept", "application/json");
             restRequest.AddParameter("application/x-www-form-urlencoded", "grant_type=client_credentials&scope=" + scope, ParameterType.RequestBody);
             var authenticator = new HttpBasicAuthenticator(ClientID, ClientSecret);
-            authenticator.Authenticate(Client, restRequest);
+            // Authenticate returns a ValueTask; for HttpBasicAuthenticator it completes synchronously.
+            // AsTask() makes blocking on it safe even if that ever changes.
+            authenticator.Authenticate(Client, restRequest).AsTask().GetAwaiter().GetResult();
             var response = Client.Execute(restRequest);
             OnIncomingDataEvent(response);
             AccessToken = ProcessResponse<AccessToken>(response);
@@ -107,7 +109,7 @@ namespace GoPay
 
             var jsonData = serializeToJson(payment);
             restRequest.AddParameter("application/json", jsonData, ParameterType.RequestBody);
- 
+
             var response = Client.Execute(restRequest);
 
             return ProcessResponse<Payment>(response);
@@ -320,7 +322,11 @@ namespace GoPay
             restRequest.AddParameter("currency", currency, ParameterType.UrlSegment);
             var response = Client.Execute(restRequest);
 
+            // TODO: Content is null on transport errors -> NullReferenceException instead of GPClientException.
+            // Fixing it changes the exception type thrown to callers, so it is deferred to a behavior-change release.
+#pragma warning disable CS8602
             if (!response.Content.Contains("error_code"))
+#pragma warning restore CS8602
             {
                 response.Content = ProcessPaymentInstrumentRootContent(response.Content);
             }
@@ -336,7 +342,11 @@ namespace GoPay
 
             restRequest.AddParameter("application/json", jsonData, ParameterType.RequestBody);
             var response = Client.Execute(restRequest);
+            // TODO: Content is null on transport errors -> NullReferenceException instead of GPClientException.
+            // Fixing it changes the exception type thrown to callers, so it is deferred to a behavior-change release.
+#pragma warning disable CS8602
             string content = response.Content.ToString();
+#pragma warning restore CS8602
 
             if (content.Contains("error_code"))
             {
@@ -479,7 +489,11 @@ namespace GoPay
         private T Deserialize<T>(string Content)
         {
             var err = JsonConvert.DeserializeObject<APIError>(Content);
+            // err is null for an empty or "null" body; the resulting NullReferenceException is caught
+            // in ProcessResponse/processComplex and rethrown as GPClientException.
+#pragma warning disable CS8602
             if (err.ErrorMessages != null)
+#pragma warning restore CS8602
             {
                 var ex = new GPClientException();
                 ex.Error = err;
